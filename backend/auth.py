@@ -7,12 +7,17 @@ from pwdlib import PasswordHash
 from fastapi import HTTPException, Header
 from database import BASE, db
 
-secretfile = BASE / ".secret"
+def signing_key():
+    configured = os.getenv("JWT_SECRET")
+    if configured:
+        return configured
+    secretfile = BASE / ".secret"
+    if not secretfile.exists():
+        secretfile.write_text(secrets.token_hex(32))
+    return secretfile.read_text()
 
-if not secretfile.exists():
-    secretfile.write_text(secrets.token_hex(32))
 
-SECRET = os.getenv("JWT_SECRET", secretfile.read_text())
+SECRET = signing_key()
 
 passwords = PasswordHash.recommended()
 
