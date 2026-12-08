@@ -1,28 +1,91 @@
-import React,{useState,useEffect} from 'react';import{createRoot}from'react-dom/client';import './style.css';
-const tools = Object.values(import.meta.glob('./workspace/*.jsx', { eager: true }))
-  .map(module => module.default)
-  .sort((a, b) => a.title.localeCompare(b.title));
+import React, { useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { api } from './api';
+import Account from './pages/Account';
+import Applications from './pages/Applications';
+import Jobs from './pages/Jobs';
+import PostJob from './pages/PostJob';
+import Profile from './pages/Profile';
+import './style.css';
 
-function Workspace({ me, api }) {
-  const [selected, select] = useState('');
-  const available = tools.filter(tool => !tool.roles || tool.roles.includes(me?.role));
+const tools = Object.values(import.meta.glob('./workspace/*.jsx', { eager: true }))
+  .map(module => module.default).sort((a, b) => a.title.localeCompare(b.title));
+
+function Workspace({ me, available }) {
+  const [selected, choose] = useState('');
   const active = available.find(tool => tool.title === selected);
   if (active) {
     const Screen = active.Screen;
     return <section aria-label={active.title}>
-      <button onClick={() => select('')}>Back to career tools</button>
-      <h2>{active.title}</h2>
-      <Screen api={api} me={me} />
+      <button onClick={() => choose('')}>Back to career tools</button>
+      <h2>{active.title}</h2><Screen api={api} me={me} />
     </section>;
   }
-  return <div className="grid">{available.map(tool =>
-    <article key={tool.title}>
-      <h2>{tool.title}</h2><p>{tool.description}</p>
-      <button onClick={() => select(tool.title)}>Open {tool.title}</button>
-    </article>
-  )}</div>;
+  return <div className="grid">{available.map(tool => <article key={tool.title}>
+    <h2>{tool.title}</h2><p>{tool.description}</p>
+    <button onClick={() => choose(tool.title)}>Open {tool.title}</button>
+  </article>)}</div>;
 }
 
-const base=import.meta.env.VITE_API_URL||'http://127.0.0.1:8000';
-async function api(path,method='GET',body){const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(sessionStorage.getItem('token')||'')},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Check your input');return d;}
-function App(){const [me,M]=useState(null),[page,P]=useState('Jobs'),[rows,R]=useState([]),[msg,S]=useState(''),[q,Q]=useState(''),[register,G]=useState(false),[advice,A]=useState('');const run=async f=>{try{S('');await f()}catch(e){S(e.message)}};const load=()=>run(async()=>{if(page==='Jobs')R(await api('/jobs?q='+encodeURIComponent(q)));else if(['Applications','Bookmarks','Recommendations'].includes(page))R(await api('/'+page.toLowerCase()));});useEffect(()=>{if(sessionStorage.getItem('token'))run(async()=>M(await api('/me')))},[]);useEffect(()=>{load()},[page,q,me]);const form=(e,f)=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));run(()=>f(d))};return <><header><strong>CareerConnect</strong><span>Find your next opportunity.</span><nav>{['Jobs',...(tools.some(tool => !tool.roles || tool.roles.includes(me?.role)) ? ['Career tools'] : []),...(me?['Applications','Bookmarks','Recommendations','Profile',...(me.role==='recruiter'?['Post job']:[])]:['Sign in'])].map(p=><button key={p} onClick={()=>P(p)}>{p}</button>)}{me&&<button onClick={()=>{sessionStorage.removeItem('token');M(null);P('Jobs')}}>Logout</button>}</nav></header><main><section className="hero"><small>YOUR CAREER, CONNECTED</small><h1>{page}</h1><p>{me?`Welcome, ${me.name} · ${me.role}`:'Discover opportunities and connect with employers.'}</p></section>{msg&&<p role="status" className="message">{msg}</p>}{page==='Career tools'&&<Workspace key={me?.id || 'guest'} me={me} api={api}/>}{page==='Sign in'&&<form onSubmit={e=>form(e,async d=>{if(register){await api('/register','POST',d);G(false);S('Account created. Sign in now.')}else{const x=await api('/login','POST',d);sessionStorage.setItem('token',x.token);M(await api('/me'));P('Jobs')}})}>{register&&<><input name="name" placeholder="Name" required/><select name="role"><option value="candidate">Job seeker</option><option value="recruiter">Recruiter</option></select></>}<input name="email" type="email" placeholder="Email" required/><input name="password" type="password" placeholder="Password (8+ characters)" required/><button>{register?'Register':'Sign in'}</button><button type="button" onClick={()=>G(!register)}>{register?'Existing account':'Create account'}</button></form>}{page==='Jobs'&&<input value={q} onChange={e=>Q(e.target.value)} placeholder="Search title, company or location"/>}{['Jobs','Bookmarks','Recommendations'].includes(page)&&<div className="grid">{!rows.length&&<p>No jobs yet. Recruiters can post opportunities.</p>}{rows.map(j=><article key={j.id}><small>{j.company} · {j.location}</small><h2>{j.title}</h2><p>{j.description}</p><p>Skills: {j.skills}</p>{j.score!==undefined&&<p>Match: {j.score}% · Missing: {j.missing.join(', ')||'None'}</p>}{me?.role==='candidate'&&<button onClick={()=>run(async()=>S((await api(`/jobs/${j.id}/apply`,'POST')).message))}>Apply</button>}{me&&<button onClick={()=>run(async()=>{S((await api(`/jobs/${j.id}/bookmark`,'POST')).message);load()})}>Toggle bookmark</button>}</article>)}</div>}{page==='Post job'&&<form onSubmit={e=>form(e,async d=>{await api('/jobs','POST',d);P('Jobs')})}>{['title','company','location','skills'].map(k=><input key={k} name={k} placeholder={k} required/>)}<textarea name="description" placeholder="Description" required/><button>Publish job</button></form>}{page==='Profile'&&me&&<form onSubmit={e=>form(e,async d=>{await api('/me/skills','PUT',d);M(await api('/me'));S('Skills saved')})}><label>Skills (comma separated)</label><textarea name="skills" defaultValue={me.skills}/><button>Save skills</button><button type="button" onClick={()=>run(async()=>A((await api('/coach','POST',{skills:me.skills})).advice))}>Career advice</button><p>{advice}</p></form>}{page==='Applications'&&<div className="grid">{!rows.length&&<p>No applications yet.</p>}{rows.map(a=><article key={a.id}><h2>{a.title}</h2><p>{a.company} · {a.name}</p><p>{a.status} {a.interview}</p>{me?.role==='recruiter'&&<form onSubmit={e=>form(e,async d=>{await api('/applications/'+a.id,'PATCH',d);load()})}><select name="status" defaultValue={a.status}>{['Submitted','Shortlisted','Interview','Rejected','Hired'].map(s=><option key={s}>{s}</option>)}</select><input name="interview" placeholder="Interview date/time" defaultValue={a.interview}/><button>Update</button></form>}</article>)}</div>}</main></>};createRoot(document.getElementById('root')).render(<App/>);
+function App() {
+  const [me, setMe] = useState(null);
+  const [page, navigate] = useState('Jobs');
+  const [query, search] = useState('');
+  const [message, notify] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [result, setResult] = useState(null);
+  const available = tools.filter(tool => !tool.roles || tool.roles.includes(me?.role));
+  const pages = ['Jobs', ...(available.length ? ['Career tools'] : []),
+    ...(me ? ['Applications', 'Bookmarks', 'Recommendations', 'Profile',
+      ...(me.role === 'recruiter' ? ['Post job'] : [])] : ['Sign in'])];
+  const refresh = () => setRevision(value => value + 1);
+  const path = page === 'Jobs' ? '/jobs?q=' + encodeURIComponent(query)
+    : ['Applications','Bookmarks','Recommendations'].includes(page) ? '/' + page.toLowerCase() : null;
+  const key = JSON.stringify([path, me?.id, revision]);
+  const visible = result?.key === key ? result : null;
+  async function run(action) {
+    notify('');
+    try { await action(); } catch (e) { notify(e.message); }
+  }
+  useEffect(() => {
+    let current = true;
+    if (sessionStorage.getItem('token')) {
+      api('/me').then(user => current && setMe(user)).catch(e => {
+        if (!current) return;
+        if (e.status === 401) sessionStorage.removeItem('token');
+        notify(e.message);
+      });
+    }
+    return () => { current = false; };
+  }, []);
+  useEffect(() => {
+    let current = true;
+    if (path) api(path).then(rows => current && setResult({ key, rows }))
+      .catch(error => current && setResult({ key, error: error.message }));
+    return () => { current = false; };
+  }, [path, key]);
+  function go(next) { notify(''); navigate(next); }
+  function logout() { sessionStorage.removeItem('token'); setMe(null); go('Jobs'); }
+  const props = { me, api, refresh, run, notify };
+  return <><header><strong>CareerConnect</strong><span>Find your next opportunity.</span>
+    <nav aria-label="Main navigation">{pages.map(p =>
+      <button key={p} aria-current={p === page ? 'page' : undefined} onClick={() => go(p)}>{p}</button>)}
+      {me && <button onClick={logout}>Logout</button>}</nav></header>
+    <main><section className="hero"><small>YOUR CAREER, CONNECTED</small><h1>{page}</h1>
+      <p>{me ? 'Welcome, ' + me.name + ' · ' + me.role : 'Discover opportunities and connect with employers.'}</p>
+    </section>
+    {message && <p className="message" role="status">{message}</p>}
+    {page === 'Career tools' && <Workspace key={me?.id || 'guest'} me={me} available={available} />}
+    {page === 'Sign in' && <Account {...props} signedIn={user => { setMe(user); go('Jobs'); }} />}
+    {page === 'Profile' && me && <Profile {...props} refresh={async () => setMe(await api('/me'))} />}
+    {page === 'Post job' && me?.role === 'recruiter' && <PostJob {...props} onPosted={() => go('Jobs')} />}
+    {page === 'Jobs' && <label>Search jobs<input type="search" value={query}
+      onChange={e => search(e.target.value)} placeholder="Title, company or location" /></label>}
+    {path && !visible && <p role="status">Loading…</p>}
+    {visible?.error && <p role="alert">{visible.error} <button onClick={refresh}>Retry</button></p>}
+    {visible?.rows && (page === 'Applications' && me
+      ? <Applications {...props} rows={visible.rows} /> : <Jobs {...props} rows={visible.rows} page={page} />)}
+    </main></>;
+}
+
+createRoot(document.getElementById('root')).render(<App />);
