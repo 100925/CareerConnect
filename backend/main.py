@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 
+from portal_routes import router as portal_router
 from database import db, init_db
 from auth import SECRET, passwords, user, require
 from schemas import Register, Login, Job, Skills, Status
@@ -159,3 +160,6 @@ def coach(x:Skills,u=Depends(user)):
         with urllib.request.urlopen(req,timeout=20) as r: data=json.load(r)
         return {'mode':'gemini','advice':data['candidates'][0]['content']['parts'][0]['text']}
     except Exception: raise HTTPException(502,'AI service unavailable')
+
+
+app.include_router(portal_router)
