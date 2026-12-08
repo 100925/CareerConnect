@@ -114,6 +114,19 @@ def bookmark(i:int,u=Depends(user)):
         else: c.execute('INSERT INTO bookmarks VALUES(?,?)',(u['id'],i))
     return {'message':'Bookmark toggled'}
 def tokens(s): return {v.strip().lower() for v in s.split(',') if v.strip()}
+@app.get('/me/jobs')
+def recruiter_jobs(u=Depends(user)):
+    require(u, 'recruiter')
+    with db() as conn:
+        rows = conn.execute(
+            """SELECT j.*, COUNT(a.id) AS application_count
+               FROM jobs j LEFT JOIN applications a ON a.job = j.id
+               WHERE j.owner = ? GROUP BY j.id ORDER BY j.id DESC""",
+            (u['id'],),
+        )
+        return [dict(row) for row in rows]
+
+
 @app.get('/recommendations')
 def recommendations(u=Depends(user)):
     have=tokens(u['skills']); result=[]
