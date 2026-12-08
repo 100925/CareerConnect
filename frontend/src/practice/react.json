@@ -1,0 +1,36 @@
+{
+  "topic": "React UI state",
+  "overview": "Use the job portal to explain state ownership, identity and effects.",
+  "cards": [
+    {
+      "question": "Why did one applicant inherit another applicant’s draft?",
+      "context": "A list uses array indexes as component keys and its order changes.",
+      "checks": [
+        "Explain how React associates component state with list identity.",
+        "Key the editable item by stable application ID.",
+        "Test by editing, filtering and then restoring the list."
+      ],
+      "followup": "When would you intentionally reset component state?"
+    },
+    {
+      "question": "How would you keep a filtered list in sync?",
+      "context": "Jobs and a search query are in state, and a second array stores filtered jobs.",
+      "checks": [
+        "Derive the filtered array from current inputs.",
+        "Avoid an effect that copies derivable state.",
+        "Consider memoization after measuring expensive work."
+      ],
+      "followup": "How do you keep loading distinct from zero matches?"
+    },
+    {
+      "question": "How should an interview editor handle a failed save?",
+      "context": "The recruiter has typed a new schedule and the network request fails.",
+      "checks": [
+        "Retain the draft and show actionable feedback.",
+        "Prevent duplicate submissions while the request is pending.",
+        "Replace saved state only after confirmation or explicitly roll back an optimistic edit."
+      ],
+      "followup": "What if the user navigates away while saving?"
+    }
+  ]
+}
