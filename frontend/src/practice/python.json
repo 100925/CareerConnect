@@ -1,0 +1,36 @@
+{
+  "topic": "Python data handling",
+  "overview": "Discuss correctness and memory use in small data-processing services.",
+  "cards": [
+    {
+      "question": "Why do results leak from one function call to the next?",
+      "context": "A helper accumulates matched skills in a list supplied as a default argument.",
+      "checks": [
+        "Explain when Python evaluates default argument values.",
+        "Use None and create a fresh list inside the function.",
+        "Test consecutive calls and also a caller-supplied empty list."
+      ],
+      "followup": "When might deliberately shared state belong on an object?"
+    },
+    {
+      "question": "How can you read a large postings export?",
+      "context": "The export has millions of lines but only one summary per company is needed.",
+      "checks": [
+        "Read incrementally with an iterator.",
+        "Accumulate counts by normalized company identifier.",
+        "Explain how memory scales with distinct companies rather than rows."
+      ],
+      "followup": "What if distinct companies also exceed memory?"
+    },
+    {
+      "question": "How do you remove duplicate skills without changing their order?",
+      "context": "Input can contain blanks, spaces and case differences.",
+      "checks": [
+        "Define a normalization rule for lookup.",
+        "Keep a seen set and append the first display spelling to a result list.",
+        "Test an empty input and mixed-case duplicates."
+      ],
+      "followup": "What changes if preserving the last spelling matters?"
+    }
+  ]
+}
