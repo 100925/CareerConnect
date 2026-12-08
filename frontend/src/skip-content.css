@@ -1,0 +1,11 @@
+.skip-content {
+  position: absolute;
+  left: 1rem;
+  top: 0;
+  transform: translateY(-150%);
+  background: white;
+  color: #142c50;
+  padding: .75rem 1rem;
+  z-index: 2;
+}
+.skip-content:focus { transform: translateY(0); }
