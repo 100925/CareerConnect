@@ -93,7 +93,15 @@ def skills(x:Skills,u=Depends(user)):
     return {'message':'Saved'}
 @app.get('/jobs')
 def jobs(q:str=''):
-    with db() as c: return [dict(r) for r in c.execute('SELECT * FROM jobs WHERE title LIKE ? OR company LIKE ? OR location LIKE ? ORDER BY id DESC',('%'+q+'%',)*3)]
+    term = q.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    pattern = "%" + term + "%"
+    with db() as conn:
+        rows = conn.execute(
+            """SELECT * FROM jobs WHERE title LIKE ? ESCAPE '!'
+               OR company LIKE ? ESCAPE '!' OR location LIKE ? ESCAPE '!'
+               ORDER BY id DESC""", (pattern, pattern, pattern),
+        )
+        return [dict(row) for row in rows]
 @app.get('/jobs/{job_id}')
 def job_detail(job_id: int):
     with db() as conn:
