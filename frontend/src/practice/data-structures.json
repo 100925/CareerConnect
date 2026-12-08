@@ -1,0 +1,36 @@
+{
+  "topic": "Data structures",
+  "overview": "Choose structures based on operations, scale and ordering guarantees.",
+  "cards": [
+    {
+      "question": "How would you find shared skills quickly?",
+      "context": "Each job and candidate has a list of skills with possible duplicates.",
+      "checks": [
+        "Normalize skill names and represent unique values as sets.",
+        "Use intersection and explain the effect of duplicates on scoring.",
+        "Define behavior for jobs that list no required skills."
+      ],
+      "followup": "How would you avoid reparsing every job on each request?"
+    },
+    {
+      "question": "How would you keep only the top ten matching jobs?",
+      "context": "A service scores a stream of postings and cannot retain all of them.",
+      "checks": [
+        "Use a bounded min-heap when only the highest scores are needed.",
+        "Define a stable tie-breaker.",
+        "Explain time and space in terms of total jobs and requested K."
+      ],
+      "followup": "When would sorting all jobs be simpler and fast enough?"
+    },
+    {
+      "question": "How would you process interview reminders in due-time order?",
+      "context": "Reminders arrive out of order and may be rescheduled.",
+      "checks": [
+        "Use a priority queue ordered by due time.",
+        "Track identity so rescheduled or canceled entries can be recognized.",
+        "Define what happens when several reminders share a time."
+      ],
+      "followup": "How would you persist pending reminders across a restart?"
+    }
+  ]
+}
