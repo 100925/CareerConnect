@@ -58,4 +58,6 @@ def init_db():
             job INTEGER REFERENCES jobs(id),
             PRIMARY KEY(user, job)
         );
+        CREATE INDEX IF NOT EXISTS idx_jobs_owner ON jobs(owner, id);
+        CREATE INDEX IF NOT EXISTS idx_applications_candidate ON applications(candidate, id);
         """)
