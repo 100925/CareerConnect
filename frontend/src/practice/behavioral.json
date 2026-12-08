@@ -1,0 +1,36 @@
+{
+  "topic": "Behavioral interviews",
+  "overview": "Use a specific project and explain what you personally did. Pick an example you can discuss honestly.",
+  "cards": [
+    {
+      "question": "When did a project slip behind schedule?",
+      "context": "A teammate asks you to explain a missed milestone.",
+      "checks": [
+        "Name the milestone and describe the first sign of delay.",
+        "Explain who you informed and what you changed in the plan.",
+        "Describe the actual outcome and one change you made afterward."
+      ],
+      "followup": "What would you communicate sooner next time?"
+    },
+    {
+      "question": "How did you resolve a technical disagreement?",
+      "context": "Two team members prefer different ways to store project data.",
+      "checks": [
+        "Explain the constraints both options needed to meet.",
+        "Describe how you compared the alternatives and heard the other person out.",
+        "Separate the decision from its eventual outcome."
+      ],
+      "followup": "What evidence would make you revisit the decision?"
+    },
+    {
+      "question": "Tell me about a mistake you found after delivery.",
+      "context": "Choose an example where your own work contributed to a defect.",
+      "checks": [
+        "Describe the impact in observable terms.",
+        "Explain how you corrected the problem and communicated it.",
+        "Identify a test or process change that would catch it earlier."
+      ],
+      "followup": "How did you verify the correction with the affected person?"
+    }
+  ]
+}
