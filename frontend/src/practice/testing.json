@@ -1,0 +1,36 @@
+{
+  "topic": "Software testing",
+  "overview": "Choose tests that distinguish visible outcomes, edge cases and regressions.",
+  "cards": [
+    {
+      "question": "How would you test submitting an application?",
+      "context": "A candidate can apply once to each open job.",
+      "checks": [
+        "Cover a successful submission and duplicate submission.",
+        "Test ownership and role boundaries with different users.",
+        "Verify subsequent list state as well as the response code."
+      ],
+      "followup": "Which part needs a database-backed test?"
+    },
+    {
+      "question": "Why does a test pass alone but fail in the suite?",
+      "context": "Tests create users with the same email in a shared SQLite file.",
+      "checks": [
+        "Identify shared state and test-order dependence.",
+        "Use a temporary database per test or transaction isolation.",
+        "Run in different orders and inspect cleanup after failure."
+      ],
+      "followup": "What changes when tests run in parallel?"
+    },
+    {
+      "question": "Which test should guard a stale search response?",
+      "context": "A slow request can overwrite the results for a newer query.",
+      "checks": [
+        "Control two promises independently in the test.",
+        "Resolve the newer query first, then the old one.",
+        "Assert the screen still reflects the latest query after both settle."
+      ],
+      "followup": "How would you cover the newest request failing?"
+    }
+  ]
+}
