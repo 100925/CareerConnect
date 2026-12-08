@@ -133,6 +133,14 @@ def update(i:int,x:Status,u=Depends(user)):
 @app.get('/bookmarks')
 def bookmarks(u=Depends(user)):
     with db() as c: return [dict(r) for r in c.execute('SELECT j.* FROM jobs j JOIN bookmarks b ON j.id=b.job WHERE b.user=?',(u['id'],))]
+@app.put('/me/bookmarks/{job_id}', status_code=204)
+def save_bookmark(job_id: int, u=Depends(user)):
+    with db() as conn:
+        if conn.execute("SELECT 1 FROM jobs WHERE id = ?", (job_id,)).fetchone() is None:
+            raise HTTPException(404, "Job not found")
+        conn.execute("INSERT OR IGNORE INTO bookmarks(user, job) VALUES (?, ?)", (u['id'], job_id))
+
+
 @app.post('/jobs/{i}/bookmark')
 def bookmark(i:int,u=Depends(user)):
     with db() as c:
