@@ -1,48 +1,31 @@
-import os, sqlite3, secrets, json, urllib.request
-from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+
+import os
+import sqlite3
+import json
+import urllib.request
 import jwt
-from pwdlib import PasswordHash
-from fastapi import FastAPI, HTTPException, Depends, Header
+
+from datetime import datetime, timedelta, timezone
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
-BASE=Path(__file__).parent
-secretfile=BASE/'.secret'
-if not secretfile.exists(): secretfile.write_text(secrets.token_hex(32))
-SECRET=os.getenv('JWT_SECRET',secretfile.read_text())
-passwords=PasswordHash.recommended()
-@contextmanager
-def db():
-    c=sqlite3.connect(BASE/'career.db'); c.row_factory=sqlite3.Row; c.execute('PRAGMA foreign_keys=ON')
-    try:
-        yield c; c.commit()
-    finally: c.close()
-with db() as c:
-    c.executescript('''CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT,email TEXT UNIQUE,password TEXT,role TEXT,skills TEXT DEFAULT '');
-    CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,owner INTEGER REFERENCES users(id),title TEXT,company TEXT,location TEXT,description TEXT,skills TEXT);
-    CREATE TABLE IF NOT EXISTS applications(id INTEGER PRIMARY KEY,job INTEGER REFERENCES jobs(id),candidate INTEGER REFERENCES users(id),status TEXT DEFAULT 'Submitted',interview TEXT DEFAULT '',UNIQUE(job,candidate));
-    CREATE TABLE IF NOT EXISTS bookmarks(user INTEGER REFERENCES users(id),job INTEGER REFERENCES jobs(id),PRIMARY KEY(user,job));''')
-app=FastAPI(title='CareerConnect')
-app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:5173','http://127.0.0.1:5173'],allow_methods=['*'],allow_headers=['*'])
-class Register(BaseModel):
-    name:str=Field(min_length=1,max_length=100); email:str=Field(min_length=3,max_length=200); password:str=Field(min_length=8,max_length=128); role:str='candidate'
-class Login(BaseModel):
-    email:str; password:str
-class Job(BaseModel):
-    title:str=Field(min_length=1); company:str=Field(min_length=1); location:str; description:str; skills:str
-class Skills(BaseModel):
-    skills:str=Field(max_length=4000)
-class Status(BaseModel):
-    status:str; interview:str=''
-def user(authorization:str=Header(default='')):
-    try: uid=jwt.decode(authorization.removeprefix('Bearer '),SECRET,algorithms=['HS256'])['sub']; uid=int(uid)
-    except Exception: raise HTTPException(401,'Please log in')
-    with db() as c: row=c.execute('SELECT id,name,email,role,skills FROM users WHERE id=?',(uid,)).fetchone()
-    if not row: raise HTTPException(401,'Unknown user')
-    return dict(row)
-def require(u,role):
-    if u['role']!=role: raise HTTPException(403,'Not permitted')
+
+from database import db, init_db
+from auth import SECRET, passwords, user, require
+from schemas import Register, Login, Job, Skills, Status
+
+init_db()
+
+app = FastAPI(title="CareerConnect")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
 @app.post('/register')
 def register(x:Register):
     if x.role not in ('candidate','recruiter') or '@' not in x.email: raise HTTPException(400,'Invalid role or email')
