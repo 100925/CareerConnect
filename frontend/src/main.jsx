@@ -7,6 +7,7 @@ import Jobs from './pages/Jobs';
 import PostJob from './pages/PostJob';
 import Profile from './pages/Profile';
 import './style.css';
+import './skip-content.css';
 
 const tools = Object.values(import.meta.glob('./workspace/*.jsx', { eager: true }))
   .map(module => module.default).sort((a, b) => a.title.localeCompare(b.title));
@@ -72,11 +73,11 @@ function App() {
   function go(next) { notify(''); navigate(next); }
   function logout() { sessionStorage.removeItem('token'); setMe(null); go('Jobs'); }
   const props = { me, api, refresh, run, notify };
-  return <><header><strong>CareerConnect</strong><span>Find your next opportunity.</span>
+  return <><a className="skip-content" href="#main-content">Skip to main content</a><header><strong>CareerConnect</strong><span>Find your next opportunity.</span>
     <nav aria-label="Main navigation">{pages.map(p =>
       <button key={p} aria-current={p === page ? 'page' : undefined} onClick={() => go(p)}>{p}</button>)}
       {me && <button onClick={logout}>Logout</button>}</nav></header>
-    <main><section className="hero"><small>YOUR CAREER, CONNECTED</small><h1>{page}</h1>
+    <main id="main-content" tabIndex={-1}><section className="hero"><small>YOUR CAREER, CONNECTED</small><h1>{page}</h1>
       <p>{me ? 'Welcome, ' + me.name + ' · ' + me.role : 'Discover opportunities and connect with employers.'}</p>
     </section>
     {message && <p className="message" role="status">{message}</p>}
