@@ -8,7 +8,8 @@ export default function PostJob({ api, run, onPosted, me }) {
     try { sessionStorage.setItem(key, JSON.stringify(Object.fromEntries(new FormData(form)))); }
     catch { /* The form remains usable if storage is unavailable. */ }
   }
-  return <form onChange={e => remember(e.currentTarget)} onSubmit={e => {
+  const [preview, setPreview] = React.useState(null);
+  return <><form onChange={e => { remember(e.currentTarget); setPreview(null); }} onSubmit={e => {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.currentTarget));
     run(async () => { await api('/jobs', 'POST', fields); sessionStorage.removeItem(key); onPosted(); });
@@ -16,6 +17,12 @@ export default function PostJob({ api, run, onPosted, me }) {
     {['Title', 'Company', 'Location', 'Skills'].map(label =>
       <label key={label}>{label}<input name={label.toLowerCase()} defaultValue={draft[label.toLowerCase()] || ''} required /></label>)}
     <label>Description<textarea name="description" defaultValue={draft.description || ''} required /></label>
+    <button type="button" onClick={e => {
+      const form = e.currentTarget.form;
+      if (form.reportValidity()) setPreview(Object.fromEntries(new FormData(form)));
+    }}>Preview job</button>
     <button>Publish job</button>
-  </form>;
+  </form>{preview && <article aria-label="Job preview"><h2>{preview.title}</h2>
+    <p>{preview.company} · {preview.location}</p><p>{preview.description}</p>
+    <p>Skills: {preview.skills}</p></article>}</>;
 }
