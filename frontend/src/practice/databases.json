@@ -1,0 +1,36 @@
+{
+  "topic": "Relational data modeling",
+  "overview": "Design tables around relationships and invariants in the hiring workflow.",
+  "cards": [
+    {
+      "question": "Where should an application status live?",
+      "context": "A candidate applies to multiple jobs, each with a different outcome.",
+      "checks": [
+        "Model applications separately from candidates and jobs.",
+        "Use foreign keys to identify the candidate and job.",
+        "Constrain duplicate applications according to the product rule."
+      ],
+      "followup": "How would you preserve status history?"
+    },
+    {
+      "question": "How do you add a required column to existing data?",
+      "context": "Older job rows have no employment type.",
+      "checks": [
+        "Choose a meaningful treatment for unknown historical values.",
+        "Backfill and verify existing rows before enforcing the constraint.",
+        "Plan deployment ordering so old and new writers can coexist."
+      ],
+      "followup": "How would you recover from a failed backfill?"
+    },
+    {
+      "question": "What happens if two requests apply at the same time?",
+      "context": "Both requests check for an application before inserting it.",
+      "checks": [
+        "Explain the race between checking and inserting.",
+        "Use a database uniqueness constraint on candidate and job.",
+        "Translate a duplicate conflict into the documented application response."
+      ],
+      "followup": "How would you test this with independent connections?"
+    }
+  ]
+}
