@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +18,9 @@ class PortalCase(unittest.TestCase):
         base = patch.object(database, "BASE", Path(temporary.name))
         base.start()
         self.addCleanup(base.stop)
+        db_path = patch.dict(os.environ, {"CAREERCONNECT_DB_PATH": str(Path(temporary.name) / "career.db")})
+        db_path.start()
+        self.addCleanup(db_path.stop)
         from main import app
         database.init_db()
         self.client = TestClient(app)
