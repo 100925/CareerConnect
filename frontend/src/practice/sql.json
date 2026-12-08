@@ -1,0 +1,36 @@
+{
+  "topic": "SQL and reporting",
+  "overview": "Work through reporting questions for a hiring portal. Explain both your query and the meaning of each row.",
+  "cards": [
+    {
+      "question": "How do you keep jobs with no applicants in a report?",
+      "context": "Show one row per job with its applicant count.",
+      "checks": [
+        "Start from jobs and LEFT JOIN applications by job ID.",
+        "Count a non-null application column so an unmatched job returns zero.",
+        "Group by the job identifier so identical titles stay separate."
+      ],
+      "followup": "Where would you put a condition for shortlisted applicants?"
+    },
+    {
+      "question": "How would you find candidates who never applied?",
+      "context": "A candidate may have a profile with no corresponding applications.",
+      "checks": [
+        "Start from users filtered to the candidate role.",
+        "Use NOT EXISTS with a correlated lookup on candidate ID.",
+        "Check fixtures with zero, one and several applications."
+      ],
+      "followup": "What changes if application records are archived?"
+    },
+    {
+      "question": "How can a report pick the latest status per application?",
+      "context": "History includes an application ID, change time and event ID.",
+      "checks": [
+        "Partition events by application ID.",
+        "Order by change time descending and use event ID to break ties.",
+        "Select row number one in an outer query."
+      ],
+      "followup": "How would you include applications with no history yet?"
+    }
+  ]
+}
