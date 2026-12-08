@@ -1,0 +1,36 @@
+{
+  "topic": "Power BI reporting",
+  "overview": "Translate hiring data into a model and reports with explainable totals.",
+  "cards": [
+    {
+      "question": "Why does the application count double after adding skills?",
+      "context": "A job can require several skills, producing multiple rows per application.",
+      "checks": [
+        "Identify the grain of each table.",
+        "Separate the skill bridge from the application fact table.",
+        "Verify distinct application counts against a small known sample."
+      ],
+      "followup": "When is a distinct count still the wrong measure?"
+    },
+    {
+      "question": "How does a slicer change a measure?",
+      "context": "A recruiter filters the dashboard by company and month.",
+      "checks": [
+        "Explain filter context from slicers and relationships.",
+        "Use a measure for context-dependent results.",
+        "Check totals for a single company, multiple companies and no selection."
+      ],
+      "followup": "When would you intentionally remove a filter?"
+    },
+    {
+      "question": "How would you report both submitted and hired dates?",
+      "context": "The same application has two dates with different business meanings.",
+      "checks": [
+        "Choose the date that drives the default relationship.",
+        "Use an alternate relationship or role-playing date dimension for the other event.",
+        "Label visuals and verify totals against known date ranges."
+      ],
+      "followup": "How do you handle applications with no hire date?"
+    }
+  ]
+}
