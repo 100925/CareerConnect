@@ -59,6 +59,14 @@ class Job(BaseModel):
     description: str
     skills: str
 
+    @field_validator("title", "company")
+    @classmethod
+    def require_label(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("A nonblank value is required")
+        return value
+
 
 class Skills(BaseModel):
     skills: str = Field(max_length=4000)
