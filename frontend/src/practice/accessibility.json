@@ -1,0 +1,36 @@
+{
+  "topic": "Accessible interfaces",
+  "overview": "Consider keyboard access, assistive technology and feedback in job application forms.",
+  "cards": [
+    {
+      "question": "How can a user correct an invalid form without using a mouse?",
+      "context": "Submitting a job listing reveals errors on three fields.",
+      "checks": [
+        "Provide persistent labels and identify each invalid field.",
+        "Associate messages with inputs and focus or link to the first error.",
+        "Keep the entered values and avoid communicating by color alone."
+      ],
+      "followup": "How would you test this with a keyboard?"
+    },
+    {
+      "question": "What happens when a confirmation dialog closes?",
+      "context": "A candidate opened the dialog from a job card.",
+      "checks": [
+        "Give the dialog an accessible name and appropriate initial focus.",
+        "Keep interaction inside a modal and support dismissal where appropriate.",
+        "Return focus to the trigger or a logical replacement if it disappeared."
+      ],
+      "followup": "Where should focus go after deleting the item?"
+    },
+    {
+      "question": "How should a search page announce new results?",
+      "context": "Results update as a user types a location.",
+      "checks": [
+        "Expose an understandable status or result count.",
+        "Avoid shifting focus away from the search field.",
+        "Avoid repeating announcements on every intermediate keystroke."
+      ],
+      "followup": "How should loading and an empty result sound different?"
+    }
+  ]
+}
