@@ -77,6 +77,15 @@ def skills(x:Skills,u=Depends(user)):
 @app.get('/jobs')
 def jobs(q:str=''):
     with db() as c: return [dict(r) for r in c.execute('SELECT * FROM jobs WHERE title LIKE ? OR company LIKE ? OR location LIKE ? ORDER BY id DESC',('%'+q+'%',)*3)]
+@app.get('/jobs/{job_id}')
+def job_detail(job_id: int):
+    with db() as conn:
+        job = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+    if job is None:
+        raise HTTPException(404, "Job not found")
+    return dict(job)
+
+
 @app.post('/jobs')
 def post(x:Job,u=Depends(user)):
     require(u,'recruiter')
