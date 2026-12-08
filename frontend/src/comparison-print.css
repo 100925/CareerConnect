@@ -1,0 +1,14 @@
+@media print {
+  body:has(.saved-job-comparison) { background: white; color: black; }
+  body:has(.saved-job-comparison) header,
+  body:has(.saved-job-comparison) .hero,
+  body:has(.saved-job-comparison) button,
+  body:has(.saved-job-comparison) fieldset { display: none; }
+  .saved-job-comparison table { border-collapse: collapse; width: 100%; }
+  .saved-job-comparison th, .saved-job-comparison td {
+    border: 1px solid #777;
+    padding: .35rem;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+}

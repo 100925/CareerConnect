@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
+import '../comparison-print.css';
+
 function Screen({ api }) {
   const [jobs, setJobs] = useState(null);
   const [error, setError] = useState('');
@@ -23,7 +25,8 @@ function Screen({ api }) {
         {j.title} at {j.company}
       </label>)}
     </fieldset>
-    {choices.length > 0 && <div style={{overflowX:'auto'}}><table>
+    {choices.length > 0 && <div className="saved-job-comparison" style={{overflowX:'auto'}}>
+      <button onClick={() => window.print()}>Print comparison</button><table>
       <caption>Saved job comparison</caption>
       <thead><tr><th scope="col">Detail</th>{choices.map(j => <th key={j.id} scope="col">{j.title}</th>)}</tr></thead>
       <tbody>{['company','location','skills','description'].map(field =>
