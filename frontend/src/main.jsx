@@ -14,6 +14,9 @@ const tools = Object.values(import.meta.glob('./workspace/*.jsx', { eager: true 
 
 function Workspace({ me, available }) {
   const [selected, choose] = useState('');
+  const [searchText, setSearchText] = useState('');
+  const term = searchText.trim().toLowerCase();
+  const matches = available.filter(tool => (tool.title + ' ' + tool.description).toLowerCase().includes(term));
   const active = available.find(tool => tool.title === selected);
   if (active) {
     const Screen = active.Screen;
@@ -22,10 +25,12 @@ function Workspace({ me, available }) {
       <h2>{active.title}</h2><Screen api={api} me={me} />
     </section>;
   }
-  return <div className="grid">{available.map(tool => <article key={tool.title}>
+  return <><label>Find a career tool<input type="search" value={searchText} onChange={e => setSearchText(e.target.value)} /></label>
+    {!matches.length && <p role="status">No matching tools.</p>}
+    <div className="grid">{matches.map(tool => <article key={tool.title}>
     <h2>{tool.title}</h2><p>{tool.description}</p>
     <button onClick={() => choose(tool.title)}>Open {tool.title}</button>
-  </article>)}</div>;
+  </article>)}</div></>;
 }
 
 function App() {
