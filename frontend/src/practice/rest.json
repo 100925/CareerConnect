@@ -1,0 +1,36 @@
+{
+  "topic": "HTTP API design",
+  "overview": "Design predictable contracts across candidates, recruiters and clients.",
+  "cards": [
+    {
+      "question": "How would you model saving and removing a bookmark?",
+      "context": "Clients may retry after a connection timeout.",
+      "checks": [
+        "Use a stable resource URL for a specific saved job.",
+        "Choose methods whose repeated use preserves the desired state.",
+        "Document missing-job and already-removed behavior."
+      ],
+      "followup": "What should the client do after a timeout?"
+    },
+    {
+      "question": "How would a recruiter request the next page of applications?",
+      "context": "New applications can arrive between requests.",
+      "checks": [
+        "Define a deterministic ordering with a unique tie-breaker.",
+        "Explain offset and cursor behavior under concurrent insertions.",
+        "Return enough information to request the next page."
+      ],
+      "followup": "What happens when the last page is empty?"
+    },
+    {
+      "question": "How should a partial profile edit handle a missing field?",
+      "context": "A client sends only a new display name.",
+      "checks": [
+        "Distinguish omitted, empty and null values.",
+        "Validate supplied fields and update only those fields.",
+        "Return consistent responses for invalid input and a missing profile."
+      ],
+      "followup": "How can two editors avoid overwriting each other?"
+    }
+  ]
+}
