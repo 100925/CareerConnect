@@ -1,0 +1,36 @@
+{
+  "topic": "JavaScript and async requests",
+  "overview": "Reason about everyday frontend behavior under real network conditions.",
+  "cards": [
+    {
+      "question": "Why can an older search replace newer results?",
+      "context": "A user types two queries quickly and the first request finishes last.",
+      "checks": [
+        "Track which request corresponds to the latest input.",
+        "Cancel stale requests or ignore their completions.",
+        "Handle loading and errors for the active query only."
+      ],
+      "followup": "How would you test both completion orders?"
+    },
+    {
+      "question": "Why does a failed HTTP request look successful?",
+      "context": "A fetch call returns a response for a 404 job lookup.",
+      "checks": [
+        "Distinguish HTTP error responses from network rejections.",
+        "Check response.ok before treating the data as success.",
+        "Provide a fallback for errors that contain no JSON body."
+      ],
+      "followup": "How would you handle a successful 204 response?"
+    },
+    {
+      "question": "How would you update a bookmark list after a save?",
+      "context": "The view should remain consistent when a user clicks twice.",
+      "checks": [
+        "Prefer an explicit desired state for retries.",
+        "Use immutable updates and stable identifiers.",
+        "Reconcile or restore state if the server rejects the operation."
+      ],
+      "followup": "What changes if another tab also edits the list?"
+    }
+  ]
+}
