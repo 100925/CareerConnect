@@ -1,0 +1,36 @@
+{
+  "topic": "Object-oriented design",
+  "overview": "Describe objects in terms of responsibilities and behavior.",
+  "cards": [
+    {
+      "question": "How would you add a second recommendation algorithm?",
+      "context": "The portal currently ranks jobs by skill overlap.",
+      "checks": [
+        "Identify the inputs and output both algorithms share.",
+        "Separate ranking policy from fetching and presenting jobs.",
+        "Test each policy on the same small dataset."
+      ],
+      "followup": "When is a simple function preferable to an interface?"
+    },
+    {
+      "question": "Where should status transition rules live?",
+      "context": "Recruiter screens and a background import both update applications.",
+      "checks": [
+        "Represent allowed transitions in one domain operation.",
+        "Keep persistence and presentation concerns separate.",
+        "Test rejected transitions and side effects."
+      ],
+      "followup": "How do you keep the stored state consistent if saving fails?"
+    },
+    {
+      "question": "How do you prevent inconsistent mutable profiles?",
+      "context": "Several callers can update contact and skill fields directly.",
+      "checks": [
+        "Define invariants before exposing setters.",
+        "Use validated operations or immutable values where appropriate.",
+        "Return safe views of mutable collections."
+      ],
+      "followup": "Which changes should be atomic?"
+    }
+  ]
+}
