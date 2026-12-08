@@ -9,7 +9,12 @@ export async function api(path, method = 'GET', body) {
     method, headers, body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (response.status === 204) return null;
-  const data = await response.json().catch(() => null);
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    if (response.ok) throw new Error('The server returned an unreadable response. Please retry.');
+  }
   if (!response.ok) {
     const detail = data?.detail;
     const message = Array.isArray(detail)
