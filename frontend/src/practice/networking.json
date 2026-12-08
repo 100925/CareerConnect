@@ -1,0 +1,36 @@
+{
+  "topic": "Web networking",
+  "overview": "Trace requests from browser to backend and distinguish common failure modes.",
+  "cards": [
+    {
+      "question": "Why can the browser fail while a command-line client succeeds?",
+      "context": "The frontend and API use different localhost ports.",
+      "checks": [
+        "Recognize that origin includes scheme, host and port.",
+        "Inspect browser network information including preflight results.",
+        "Check the API origin allowlist and request headers."
+      ],
+      "followup": "Why is a successful preflight different from authentication?"
+    },
+    {
+      "question": "Why are duplicate applications visible after a timeout?",
+      "context": "A client retries because it never received the first response.",
+      "checks": [
+        "Separate transport failure from whether the server committed.",
+        "Use request semantics and uniqueness constraints that tolerate retry.",
+        "Test losing the response after the commit."
+      ],
+      "followup": "When should a client avoid automatic retries?"
+    },
+    {
+      "question": "How can a slow page be diagnosed from network timings?",
+      "context": "The jobs screen feels slow only on the first visit.",
+      "checks": [
+        "Separate DNS, connection, server wait and transfer time.",
+        "Compare cold and warm requests under similar conditions.",
+        "Measure response size and backend duration before changing caching."
+      ],
+      "followup": "How can caching interact with user-specific data?"
+    }
+  ]
+}
