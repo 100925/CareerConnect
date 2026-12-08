@@ -1,4 +1,5 @@
 
+import os
 import sqlite3
 from pathlib import Path
 from contextlib import contextmanager
@@ -8,7 +9,7 @@ BASE = Path(__file__).resolve().parent
 
 @contextmanager
 def db():
-    conn = sqlite3.connect(BASE / "career.db")
+    conn = sqlite3.connect(os.getenv("CAREERCONNECT_DB_PATH") or BASE / "career.db")
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
 
