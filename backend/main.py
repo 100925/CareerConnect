@@ -27,13 +27,40 @@ app.add_middleware(
     allow_headers=["*"]
 )
 @app.post('/register')
-def register(x:Register):
-    if x.role not in ('candidate','recruiter') or '@' not in x.email: raise HTTPException(400,'Invalid role or email')
+
+@app.post('/register', status_code=201)
+def register(x: Register):
     try:
-        with db() as c: c.execute('INSERT INTO users(name,email,password,role) VALUES(?,?,?,?)',(x.name,x.email.lower(),passwords.hash(x.password),x.role))
-    except sqlite3.IntegrityError: raise HTTPException(409,'Email already registered')
-    return {'message':'Registered'}
-@app.post('/login')
+        with db() as c:
+            existing_user = c.execute(
+                "SELECT id FROM users WHERE email = ?",
+                (x.email,)
+            ).fetchone()
+
+            if existing_user:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Email already registered"
+                )
+
+            c.execute(
+                """INSERT INTO users(name, email, password, role)
+                   VALUES (?, ?, ?, ?)""",
+                (
+                    x.name,
+                    x.email,
+                    passwords.hash(x.password),
+                    x.role
+                )
+            )
+
+    except sqlite3.IntegrityError:
+        raise HTTPException(
+            status_code=409,
+            detail="Email already registered"
+        )
+
+    return {"message": "Registered"}
 def login(x:Login):
     with db() as c: r=c.execute('SELECT * FROM users WHERE email=?',(x.email.lower(),)).fetchone()
     if not r or not passwords.verify(x.password,r['password']): raise HTTPException(401,'Invalid credentials')
