@@ -74,6 +74,18 @@ def me(u=Depends(user)): return u
 def skills(x:Skills,u=Depends(user)):
     with db() as c: c.execute('UPDATE users SET skills=? WHERE id=?',(x.skills,u['id']))
     return {'message':'Saved'}
+@app.get('/locations')
+def job_locations():
+    with db() as conn:
+        rows = conn.execute(
+            """SELECT MIN(TRIM(location)) AS location, COUNT(*) AS job_count
+               FROM jobs WHERE TRIM(location) <> ''
+               GROUP BY TRIM(location) COLLATE NOCASE
+               ORDER BY job_count DESC, location COLLATE NOCASE"""
+        )
+        return [dict(row) for row in rows]
+
+
 @app.get('/jobs')
 def jobs(q:str=''):
     with db() as c: return [dict(r) for r in c.execute('SELECT * FROM jobs WHERE title LIKE ? OR company LIKE ? OR location LIKE ? ORDER BY id DESC',('%'+q+'%',)*3)]
