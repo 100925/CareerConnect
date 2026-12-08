@@ -91,6 +91,21 @@ def apply(i:int,u=Depends(user)):
             c.execute('INSERT INTO applications(job,candidate) VALUES(?,?)',(i,u['id']))
     except sqlite3.IntegrityError: raise HTTPException(409,'Already applied')
     return {'message':'Applied'}
+@app.get('/me/application-summary')
+def application_summary(u=Depends(user)):
+    statuses = dict.fromkeys(('Submitted', 'Shortlisted', 'Interview', 'Rejected', 'Hired'), 0)
+    scope = 'a.candidate' if u['role'] == 'candidate' else 'j.owner'
+    with db() as conn:
+        rows = conn.execute(
+            f"""SELECT a.status, COUNT(*) AS total FROM applications a
+                JOIN jobs j ON j.id = a.job WHERE {scope} = ? GROUP BY a.status""",
+            (u['id'],),
+        )
+        for row in rows:
+            statuses[row['status']] = row['total']
+    return {'total': sum(statuses.values()), 'by_status': statuses}
+
+
 @app.get('/applications')
 def applications(u=Depends(user)):
     field='a.candidate' if u['role']=='candidate' else 'j.owner'
