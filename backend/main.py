@@ -121,6 +121,18 @@ def apply(i:int,u=Depends(user)):
 def applications(u=Depends(user)):
     field='a.candidate' if u['role']=='candidate' else 'j.owner'
     with db() as c: return [dict(r) for r in c.execute(f'SELECT a.*,j.title,j.company,u.name FROM applications a JOIN jobs j ON a.job=j.id JOIN users u ON a.candidate=u.id WHERE {field}=?',(u['id'],))]
+@app.delete('/applications/{application_id}', status_code=204)
+def withdraw_application(application_id: int, u=Depends(user)):
+    require(u, 'candidate')
+    with db() as conn:
+        removed = conn.execute(
+            "DELETE FROM applications WHERE id = ? AND candidate = ?",
+            (application_id, u['id']),
+        )
+        if not removed.rowcount:
+            raise HTTPException(404, "Application not found")
+
+
 @app.patch('/applications/{i}')
 def update(i:int,x:Status,u=Depends(user)):
     require(u,'recruiter')
