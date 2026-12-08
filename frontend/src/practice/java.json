@@ -1,0 +1,36 @@
+{
+  "topic": "Java collections and objects",
+  "overview": "Explain collection choices using real application workflows.",
+  "cards": [
+    {
+      "question": "How would you preserve the order of unique saved jobs?",
+      "context": "A candidate can save the same job repeatedly and expects the original saving order.",
+      "checks": [
+        "Use a LinkedHashSet of stable job IDs.",
+        "Explain how insertion order and duplicate detection interact.",
+        "Describe what happens when the user removes and adds a job again."
+      ],
+      "followup": "What changes if results must sort by job title?"
+    },
+    {
+      "question": "Why did a map stop finding a key after a profile edit?",
+      "context": "A mutable candidate object is a HashMap key and its email changed.",
+      "checks": [
+        "Check the fields used by equals and hashCode.",
+        "Explain why a hash-dependent key must remain stable during membership.",
+        "Prefer an immutable candidate identifier as the key."
+      ],
+      "followup": "What contract must equal keys satisfy?"
+    },
+    {
+      "question": "How should two job listings with equal scores be sorted?",
+      "context": "Recommendations must have repeatable ordering across screens.",
+      "checks": [
+        "Compare match score in descending order.",
+        "Add a documented tie-breaker such as posting ID.",
+        "Test ties, empty input and extreme values without subtracting integers."
+      ],
+      "followup": "How would you make location the second criterion?"
+    }
+  ]
+}
