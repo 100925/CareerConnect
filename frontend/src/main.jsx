@@ -31,6 +31,11 @@ function App() {
   const [me, setMe] = useState(null);
   const [page, navigate] = useState('Jobs');
   const [query, search] = useState('');
+  const [term, setTerm] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setTerm(query), 250);
+    return () => clearTimeout(timer);
+  }, [query]);
   const [message, notify] = useState('');
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);
@@ -39,7 +44,7 @@ function App() {
     ...(me ? ['Applications', 'Bookmarks', 'Recommendations', 'Profile',
       ...(me.role === 'recruiter' ? ['Post job'] : [])] : ['Sign in'])];
   const refresh = () => setRevision(value => value + 1);
-  const path = page === 'Jobs' ? '/jobs?q=' + encodeURIComponent(query)
+  const path = page === 'Jobs' ? '/jobs?q=' + encodeURIComponent(term)
     : ['Applications','Bookmarks','Recommendations'].includes(page) ? '/' + page.toLowerCase() : null;
   const key = JSON.stringify([path, me?.id, revision]);
   const visible = result?.key === key ? result : null;
