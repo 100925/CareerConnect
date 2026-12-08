@@ -26,7 +26,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
-@app.post('/register')
+
 
 @app.post('/register', status_code=201)
 def register(x: Register):
@@ -61,6 +61,9 @@ def register(x: Register):
         )
 
     return {"message": "Registered"}
+
+
+@app.post('/login')
 def login(x:Login):
     with db() as c: r=c.execute('SELECT * FROM users WHERE email=?',(x.email.lower(),)).fetchone()
     if not r or not passwords.verify(x.password,r['password']): raise HTTPException(401,'Invalid credentials')
