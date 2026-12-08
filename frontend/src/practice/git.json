@@ -1,0 +1,36 @@
+{
+  "topic": "Git collaboration",
+  "overview": "Explain how to review and integrate a small change without losing teammates’ work.",
+  "cards": [
+    {
+      "question": "How do you diagnose unrelated files in a pull request?",
+      "context": "A change intended for the search box includes database work.",
+      "checks": [
+        "Check the base branch and merge base.",
+        "Inspect commits and compare the topic branch with the intended target.",
+        "Move only the relevant changes to a clean branch when necessary."
+      ],
+      "followup": "How do you confirm the repaired diff?"
+    },
+    {
+      "question": "How do you resolve a conflict between two valid changes?",
+      "context": "Two branches modify the same application validation function.",
+      "checks": [
+        "Read both changes and the intended behavior of each.",
+        "Compose the result instead of blindly picking a side.",
+        "Run tests for both changes before requesting review."
+      ],
+      "followup": "When should you involve the other author?"
+    },
+    {
+      "question": "How do you back out a merged regression?",
+      "context": "Other teammates already pulled the shared branch.",
+      "checks": [
+        "Identify the faulty commit and its dependencies.",
+        "Prefer a revert for shared history and inspect the inverse diff.",
+        "Re-run affected tests and document the observed regression."
+      ],
+      "followup": "What extra care is needed when reverting a merge commit?"
+    }
+  ]
+}
