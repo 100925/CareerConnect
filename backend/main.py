@@ -103,6 +103,12 @@ def update(i:int,x:Status,u=Depends(user)):
         r=c.execute('UPDATE applications SET status=?,interview=? WHERE id=? AND job IN (SELECT id FROM jobs WHERE owner=?)',(x.status,x.interview,i,u['id']))
         if not r.rowcount: raise HTTPException(404,'Application not found')
     return {'message':'Updated'}
+@app.delete('/me/bookmarks/{job_id}', status_code=204)
+def remove_bookmark(job_id: int, u=Depends(user)):
+    with db() as conn:
+        conn.execute("DELETE FROM bookmarks WHERE user = ? AND job = ?", (u['id'], job_id))
+
+
 @app.get('/bookmarks')
 def bookmarks(u=Depends(user)):
     with db() as c: return [dict(r) for r in c.execute('SELECT j.* FROM jobs j JOIN bookmarks b ON j.id=b.job WHERE b.user=?',(u['id'],))]
