@@ -1,0 +1,36 @@
+{
+  "topic": "Product analytics",
+  "overview": "Define recruiting metrics before calculating them.",
+  "cards": [
+    {
+      "question": "What is the application conversion rate?",
+      "context": "A team wants to measure how often job views lead to a submitted application.",
+      "checks": [
+        "Define whether the unit is people, sessions or views.",
+        "Choose a conversion window and a matching population.",
+        "Handle repeated views and repeated application events consistently."
+      ],
+      "followup": "What bias appears when recent views have a shorter observation window?"
+    },
+    {
+      "question": "Why did average time to hire decrease?",
+      "context": "A dashboard changed after a large recruiting campaign.",
+      "checks": [
+        "Check cohort definitions and missing events.",
+        "Look at distributions and changes in role mix.",
+        "Account for open applications that have no completion time."
+      ],
+      "followup": "What additional breakdown would you show first?"
+    },
+    {
+      "question": "How would you validate a new funnel chart?",
+      "context": "Counts come from separate view, save and apply events.",
+      "checks": [
+        "Check identifiers and deduplicate retried events.",
+        "Test small hand-computed examples with missing or out-of-order stages.",
+        "Explain whether skipping the save stage is allowed."
+      ],
+      "followup": "Which counts should reconcile with the application database?"
+    }
+  ]
+}
