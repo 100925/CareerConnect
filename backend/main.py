@@ -91,6 +91,18 @@ def rename_profile(profile: DisplayName, u=Depends(user)):
 def skills(x:Skills,u=Depends(user)):
     with db() as c: c.execute('UPDATE users SET skills=? WHERE id=?',(x.skills,u['id']))
     return {'message':'Saved'}
+@app.get('/locations')
+def job_locations():
+    with db() as conn:
+        rows = conn.execute(
+            """SELECT MIN(TRIM(location)) AS location, COUNT(*) AS job_count
+               FROM jobs WHERE TRIM(location) <> ''
+               GROUP BY TRIM(location) COLLATE NOCASE
+               ORDER BY job_count DESC, location COLLATE NOCASE"""
+        )
+        return [dict(row) for row in rows]
+
+
 @app.get('/jobs')
 def jobs(q:str=''):
     term = q.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_")
@@ -125,6 +137,21 @@ def apply(i:int,u=Depends(user)):
             c.execute('INSERT INTO applications(job,candidate) VALUES(?,?)',(i,u['id']))
     except sqlite3.IntegrityError: raise HTTPException(409,'Already applied')
     return {'message':'Applied'}
+@app.get('/me/application-summary')
+def application_summary(u=Depends(user)):
+    statuses = dict.fromkeys(('Submitted', 'Shortlisted', 'Interview', 'Rejected', 'Hired'), 0)
+    scope = 'a.candidate' if u['role'] == 'candidate' else 'j.owner'
+    with db() as conn:
+        rows = conn.execute(
+            f"""SELECT a.status, COUNT(*) AS total FROM applications a
+                JOIN jobs j ON j.id = a.job WHERE {scope} = ? GROUP BY a.status""",
+            (u['id'],),
+        )
+        for row in rows:
+            statuses[row['status']] = row['total']
+    return {'total': sum(statuses.values()), 'by_status': statuses}
+
+
 @app.get('/applications')
 def applications(u=Depends(user)):
     field='a.candidate' if u['role']=='candidate' else 'j.owner'
@@ -158,6 +185,14 @@ def remove_bookmark(job_id: int, u=Depends(user)):
 @app.get('/bookmarks')
 def bookmarks(u=Depends(user)):
     with db() as c: return [dict(r) for r in c.execute('SELECT j.* FROM jobs j JOIN bookmarks b ON j.id=b.job WHERE b.user=?',(u['id'],))]
+@app.put('/me/bookmarks/{job_id}', status_code=204)
+def save_bookmark(job_id: int, u=Depends(user)):
+    with db() as conn:
+        if conn.execute("SELECT 1 FROM jobs WHERE id = ?", (job_id,)).fetchone() is None:
+            raise HTTPException(404, "Job not found")
+        conn.execute("INSERT OR IGNORE INTO bookmarks(user, job) VALUES (?, ?)", (u['id'], job_id))
+
+
 @app.post('/jobs/{i}/bookmark')
 def bookmark(i:int,u=Depends(user)):
     with db() as c:
@@ -166,6 +201,19 @@ def bookmark(i:int,u=Depends(user)):
         else: c.execute('INSERT INTO bookmarks VALUES(?,?)',(u['id'],i))
     return {'message':'Bookmark toggled'}
 def tokens(s): return {v.strip().lower() for v in s.split(',') if v.strip()}
+@app.get('/me/jobs')
+def recruiter_jobs(u=Depends(user)):
+    require(u, 'recruiter')
+    with db() as conn:
+        rows = conn.execute(
+            """SELECT j.*, COUNT(a.id) AS application_count
+               FROM jobs j LEFT JOIN applications a ON a.job = j.id
+               WHERE j.owner = ? GROUP BY j.id ORDER BY j.id DESC""",
+            (u['id'],),
+        )
+        return [dict(row) for row in rows]
+
+
 @app.get('/recommendations')
 def recommendations(u=Depends(user)):
     have=tokens(u['skills']); result=[]
