@@ -4,6 +4,7 @@ import sqlite3
 import json
 import urllib.request
 import jwt
+from pydantic import BaseModel, Field
 
 from datetime import datetime, timedelta, timezone
 from fastapi import FastAPI, HTTPException, Depends
@@ -70,6 +71,20 @@ def login(x:Login):
     return {'token':jwt.encode({'sub':str(r['id']),'exp':datetime.now(timezone.utc)+timedelta(hours=8)},SECRET,algorithm='HS256')}
 @app.get('/me')
 def me(u=Depends(user)): return u
+class DisplayName(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+@app.put('/me/name')
+def rename_profile(profile: DisplayName, u=Depends(user)):
+    name = profile.name.strip()
+    if not name:
+        raise HTTPException(422, "Name cannot be empty")
+    with db() as conn:
+        conn.execute("UPDATE users SET name = ? WHERE id = ?", (name, u['id']))
+    return {'name': name}
+
+
 @app.put('/me/skills')
 def skills(x:Skills,u=Depends(user)):
     with db() as c: c.execute('UPDATE users SET skills=? WHERE id=?',(x.skills,u['id']))
