@@ -1,4 +1,3 @@
-
 import os
 import sqlite3
 from pathlib import Path
@@ -59,6 +58,18 @@ def init_db():
             job INTEGER REFERENCES jobs(id),
             PRIMARY KEY(user, job)
         );
+        CREATE TABLE IF NOT EXISTS application_tasks(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            due TEXT NOT NULL,
+            priority TEXT NOT NULL CHECK(priority IN ('normal', 'high')),
+            completed INTEGER NOT NULL DEFAULT 0 CHECK(completed IN (0,1)),
+            version INTEGER NOT NULL DEFAULT 1
+        );
+        CREATE INDEX IF NOT EXISTS idx_application_tasks_due
+            ON application_tasks(application_id, completed, due);
         CREATE INDEX IF NOT EXISTS idx_jobs_owner ON jobs(owner, id);
         CREATE INDEX IF NOT EXISTS idx_applications_candidate ON applications(candidate, id);
         """)

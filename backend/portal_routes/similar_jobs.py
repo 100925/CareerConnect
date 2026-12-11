@@ -22,6 +22,8 @@ def similar_jobs(job_id: int, limit: int = Query(5, ge=1, le=25)):
             shared = target & other
             if shared:
                 score = len(shared) / len(target | other)
-                matches.append((score, row["id"], {**dict(row), "shared_skills": sorted(shared)}))
+                matches.append(
+                    (score, row["id"], {**dict(row), "shared_skills": sorted(shared)})
+                )
     matches.sort(key=lambda item: (item[0], item[1]), reverse=True)
     return [item[2] for item in matches[:limit]]

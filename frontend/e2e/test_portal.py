@@ -72,3 +72,63 @@ class PortalBrowserTests(unittest.TestCase):
         self.page.goto(self.url)
         self.page.get_by_role("button", name="Retry").click()
         self.page.get_by_role("heading", name="Developer").wait_for()
+
+    def open_planner(self):
+        self.page.set_default_timeout(5000)
+        self.routes["/applications"] = [
+            {**self.job, "status": "Submitted", "id": 17}
+        ]
+        self.routes["/me/tasks"] = []
+        self.open_signed_in()
+        self.page.get_by_role("button", name="Career tools").click()
+        self.page.get_by_role("button", name="Open Application follow-ups").click()
+
+    def test_follow_up_on_mobile(self):
+        self.page.set_viewport_size({"width": 360, "height": 800})
+        self.open_planner()
+        page = self.page
+        page.get_by_role("button", name="New follow-up").click()
+        page.get_by_label("Next action").fill("Review offer")
+        page.get_by_label("Private notes").fill("Personal reminder")
+        page.get_by_label("Due date").fill("2028-03-01")
+        page.get_by_label("Priority").select_option("high")
+
+        def create(route):
+            body = route.request.post_data_json
+            self.assertEqual(body["application_id"], 17)
+            self.assertEqual(body["priority"], "high")
+            route.fulfill(status=201, json={
+                **body, "job_title": "Developer", "company": "Orchid",
+                "status": "Submitted", "completed": False, "id": 23, "version": 1,
+            })
+
+        page.route("**/me/tasks", create, times=1)
+        page.get_by_role("button", name="Add follow-up").click()
+        page.get_by_role("heading", name="Review offer").wait_for()
+        self.assertTrue(page.evaluate(
+            "document.documentElement.scrollWidth <= window.innerWidth"
+        ))
+        with page.expect_download() as download:
+            page.get_by_role("button", name="Export open tasks").click()
+        content = download.value.path().read_text()
+        self.assertIn("Review offer", content)
+        self.assertNotIn("Personal reminder", content)
+        page.get_by_role("button", name="Edit", exact=True).click()
+        self.assertEqual(page.get_by_label("Private notes").input_value(), "Personal reminder")
+        page.get_by_role("button", name="Cancel").click()
+        page.get_by_label("Search tasks").fill("nothing matches")
+        page.get_by_text("No tasks match these filters.").wait_for()
+
+    def test_failed_save_keeps_the_draft(self):
+        self.open_planner()
+        page = self.page
+        page.get_by_role("button", name="New follow-up").click()
+        page.get_by_label("Next action").fill("Check references")
+        page.route(
+            "**/me/tasks",
+            lambda route: route.fulfill(status=409, json={"detail": "Task limit reached"}),
+            times=1,
+        )
+        page.get_by_role("button", name="Add follow-up").click()
+        page.get_by_text("Task limit reached").wait_for()
+        self.assertEqual(page.get_by_label("Next action").input_value(), "Check references")
