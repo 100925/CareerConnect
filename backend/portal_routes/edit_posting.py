@@ -16,8 +16,15 @@ def edit_job(job_id: int, job: Job, actor=Depends(user)):
         updated = conn.execute(
             """UPDATE jobs SET title=?, company=?, location=?, description=?, skills=?
                WHERE id=? AND owner=?""",
-            (job.title.strip(), job.company.strip(), job.location, job.description,
-             job.skills, job_id, actor["id"]),
+            (
+                job.title.strip(),
+                job.company.strip(),
+                job.location,
+                job.description,
+                job.skills,
+                job_id,
+                actor["id"],
+            ),
         )
         if not updated.rowcount:
             raise HTTPException(404, "Job not found")

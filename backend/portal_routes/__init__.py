@@ -1,4 +1,5 @@
 """API areas registered by the CareerConnect application."""
+
 from importlib import import_module
 from pkgutil import iter_modules
 

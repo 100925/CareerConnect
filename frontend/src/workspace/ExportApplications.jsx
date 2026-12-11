@@ -7,9 +7,13 @@ function Screen() {
     setBusy(true);
     notify('');
     try {
-      const base = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+      const base = (
+        import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+      ).replace(/\/$/, '');
       const response = await fetch(base + '/me/exports/applications.csv', {
-        headers: {Authorization:'Bearer ' + (sessionStorage.getItem('token') || '')},
+        headers: {
+          Authorization: 'Bearer ' + (sessionStorage.getItem('token') || ''),
+        },
       });
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
@@ -22,12 +26,26 @@ function Screen() {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       notify('Your CSV download has started.');
-    } catch (error) { notify(error.message); }
-    finally { setBusy(false); }
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      setBusy(false);
+    }
   }
-  return <><button disabled={busy} onClick={download}>{busy ? 'Preparing file…' : 'Download applications CSV'}</button>
-    <p role="status">{message}</p></>;
+  return (
+    <>
+      <button disabled={busy} onClick={download}>
+        {busy ? 'Preparing file…' : 'Download applications CSV'}
+      </button>
+      <p role="status">{message}</p>
+    </>
+  );
 }
 
-export default { title:'Export applications', roles:['candidate','recruiter'],
-  description:'Download the applications visible to your account, including their status and interview details.', Screen };
+export default {
+  title: 'Export applications',
+  roles: ['candidate', 'recruiter'],
+  description:
+    'Download the applications visible to your account, including their status and interview details.',
+  Screen,
+};

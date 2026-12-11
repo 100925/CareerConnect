@@ -18,4 +18,5 @@ jobs:
         with:
           node-version: '22'
       - run: if test -f package-lock.json; then npm ci; else npm install; fi
+      - run: node --test tests/planner.test.js
       - run: npm run build

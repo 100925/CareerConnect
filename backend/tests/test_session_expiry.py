@@ -11,10 +11,16 @@ class SessionExpiryTest(PortalCase):
         account = self.account("candidate")
         profile = self.client.get("/me", headers=account).json()
         expired = jwt.encode(
-            {"sub": str(profile["id"]), "exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
-            SECRET, algorithm="HS256",
+            {
+                "sub": str(profile["id"]),
+                "exp": datetime.now(timezone.utc) - timedelta(minutes=1),
+            },
+            SECRET,
+            algorithm="HS256",
         )
-        response = self.client.get("/me", headers={"Authorization": "Bearer " + expired})
+        response = self.client.get(
+            "/me", headers={"Authorization": "Bearer " + expired}
+        )
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.json()["detail"], "Please log in")
         self.assertEqual(self.client.get("/me", headers=account).status_code, 200)
